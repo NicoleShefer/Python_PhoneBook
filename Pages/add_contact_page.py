@@ -1,9 +1,12 @@
+import time
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
-
 from Pages.base_page import BasePage
+import logging
+from selenium.common.exceptions import TimeoutException
 
+logger = logging.getLogger(__name__)
 
 class ContactPage(BasePage):
     ADD_CONTACT_BUTTON = (By.CSS_SELECTOR, "[href='/add']")
@@ -14,6 +17,8 @@ class ContactPage(BasePage):
     ADDRESS_INPUT = (By.CSS_SELECTOR, "input[placeholder='Address']")
     DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='description']")
     SAVE_BUTTON = (By.XPATH, "//button[contains(.,'Save')]")
+    CONTACTS_CARDS = (By.CLASS_NAME, "contact-item_card__2SOIM")
+    REMOVE_BUTTON = (By.XPATH, "//button[.='Remove']")
 
     def open_contact_form(self):
         self.click(self.ADD_CONTACT_BUTTON)
@@ -37,7 +42,7 @@ class ContactPage(BasePage):
         self.fill(self.DESCRIPTION_INPUT, description)
 
     def fill_contact_form(self,contact):
-        self.fill_first_name_field(contact.first_name)
+        self.fill_first_name_field(contact.name)
         self.fill_last_name_field(contact.last_name)
         self.fill_phone_field(contact.phone)
         self.fill_email_field(contact.email)
@@ -58,10 +63,37 @@ class ContactPage(BasePage):
         card = self.driver.find_element(By.XPATH, f"//h3[contains(text(), '{phone}')]/..").click()
 
     def create_contact_steps(self, contact):
+        logger.info(f"Creating contact: {contact.phone}")
         self.open_contact_form()
         self.fill_contact_form(contact)
         self.submit_contact()
 
+
+    def open_first_contact(self):
+        cards = self.driver.find_elements(*self.CONTACTS_CARDS)
+        cards[0].click()
+
+    def remove_all_contacts(self):
+        while self.get_contact_cards_number() > 0:
+            self.open_first_contact()
+            self.remove_current_contact()
+
+    def get_contact_cards_number(self):
+        return len(self.driver.find_elements(*self.CONTACTS_CARDS))
+
+    def remove_current_contact(self):
+        self.click(self.REMOVE_BUTTON)
+        time.sleep(1)
+
+    def is_contact_card_present(self, phone, timeout=3):
+        locator = (By.XPATH, f"//h3[contains(text(), '{phone}')]")
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                expected_conditions.presence_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
 
 
 

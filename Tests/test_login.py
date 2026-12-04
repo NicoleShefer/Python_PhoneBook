@@ -11,7 +11,7 @@ def test_valid_login_success(driver):
     login_page.fill_email_field(VALID_EMAIL)
     login_page.fill_password_field(VALID_PASSWORD)
     login_page.click_login_button()
-    assert login_page.is_sing_out_displayed()
+    assert login_page.is_sign_out_displayed()
 
 def test_with_wrong_email(driver):
     login_page = LoginPage(driver)

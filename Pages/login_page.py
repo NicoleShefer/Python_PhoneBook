@@ -1,10 +1,12 @@
+import logging
+
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
-
 from Pages.base_page import BasePage
 
+logger = logging.getLogger(__name__)
 
 class LoginPage(BasePage):
     LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/login']")
@@ -14,6 +16,7 @@ class LoginPage(BasePage):
     SIGN_OUT_BUTTON = (By.XPATH, "//*[text()='Sign Out']")
 
     def open_login_page(self):
+        logger.info("Opening Login Page")
         self.click(self.LOGIN_LINK)
 
     def fill_email_field(self, email):
