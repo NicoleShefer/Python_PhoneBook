@@ -1,0 +1,5 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","1657","test_login_unregistered_user","Tests","2026-12-04","passed","2026-12-04","","test_login","",""
+"","1682","test_with_valid_email_","Tests","2026-12-04","passed","2026-12-04","","test_login","",""
+"","1467","test_valid_login_success","Tests","2026-12-04","passed","2026-12-04","","test_login","",""
+"","1653","test_with_wrong_email","Tests","2026-12-04","passed","2026-12-04","","test_login","",""
