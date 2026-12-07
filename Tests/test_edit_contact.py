@@ -1,3 +1,4 @@
+import allure
 from faker import Faker
 from Models.Contact import Contact
 from Pages.add_contact_page import ContactPage
@@ -17,6 +18,7 @@ def create_contact():
         fake.sentence(nb_words=2))
 
 
+@allure.title("TEST edit")
 def test_edit_contact_name_field(authenticated_client):
     contact_page = ContactPage(authenticated_client)
     contacts_page = ContactsPage(authenticated_client)

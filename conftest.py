@@ -2,17 +2,15 @@ import logging
 import re
 from datetime import datetime
 from pathlib import Path
-
+import allure
 import pytest
 from selenium import webdriver
 from selenium.webdriver.support.event_firing_webdriver import EventFiringWebDriver
-
 from Pages.add_contact_page import ContactPage
 from Pages.contacts_page import ContactsPage
 from Pages.login_page import LoginPage
 from Tests.test_edit_contact import create_contact
 from Tests.test_login import VALID_EMAIL, VALID_PASSWORD
-from Tests.test_remove_contact import fake
 from Utils.logger_config import configure_logger
 from Utils.selenium_lisener import EventSeleniumListener
 
@@ -21,6 +19,16 @@ logger = logging.getLogger(__name__)
 
 SCREENSHOTS_DIR = Path(__file__).parent / "screenshots"
 
+def pytest_addoption(parser):
+
+    parser.addoption(
+    "--browser",
+    action="store",
+    default="chrome",
+    choices=["chrome", "firefox"],
+    help="browser to run tests on Chrome or Firefox"
+
+    )
 
 @pytest.fixture
 def driver():
@@ -43,7 +51,7 @@ def pytest_runtest_makereport(item, call):
 
 
 @pytest.fixture(autouse=True)
-def save_screenshot(request, driver):
+def save_screenshot(request, driver, screenshot_path=None):
     yield
 
     setup_report = getattr(request.node, "rep_setup", None)
@@ -63,6 +71,12 @@ def save_screenshot(request, driver):
 
     if driver.save_screenshot(str(path)):
         logger.info("Screenshot saved: %s", path)
+        allure.attach.file(
+            str(screenshot_path),
+            name="screenshot",
+            attachment_type=allure.attachment_type.PNG
+
+        )
 
 
 @pytest.fixture
