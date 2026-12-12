@@ -19,22 +19,45 @@ logger = logging.getLogger(__name__)
 
 SCREENSHOTS_DIR = Path(__file__).parent / "screenshots"
 
+
 def pytest_addoption(parser):
-
     parser.addoption(
-    "--browser",
-    action="store",
-    default="chrome",
-    choices=["chrome", "firefox"],
-    help="browser to run tests on Chrome or Firefox"
-
+        "--browser",
+        action="store",
+        default="chrome",
+        choices=["chrome", "firefox"],
+        help="browser to run tests on Chrome or Firefox"
+    )
+    parser.addoption(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="run browser without UI"
     )
 
+
 @pytest.fixture
-def driver():
-    driver = webdriver.Chrome()
+def driver(request):
+    browser = request.config.getoption("--browser")
+    headless = request.config.getoption("--headless")
+
+    if browser == "firefox":
+        options = webdriver.FirefoxOptions()
+        if headless:
+            options.add_argument("-headless")
+        driver = webdriver.Firefox(options=options)
+    else:
+        options = webdriver.ChromeOptions()
+        if headless:
+            options.add_argument("--headless=new")
+            options.add_argument("--no-sandbox")
+            options.add_argument("--disable-dev-shm-usage")
+            options.add_argument("--window-size=1920,1080")
+        driver = webdriver.Chrome(options=options)
+
     driver.implicitly_wait(20)
-    driver.maximize_window()
+    if not headless:
+        driver.maximize_window()
     driver.get("https://telranedu.pages.dev")
 
     yield EventFiringWebDriver(driver, EventSeleniumListener())
@@ -51,7 +74,7 @@ def pytest_runtest_makereport(item, call):
 
 
 @pytest.fixture(autouse=True)
-def save_screenshot(request, driver, screenshot_path=None):
+def save_screenshot(request, driver):
     yield
 
     setup_report = getattr(request.node, "rep_setup", None)
@@ -72,10 +95,9 @@ def save_screenshot(request, driver, screenshot_path=None):
     if driver.save_screenshot(str(path)):
         logger.info("Screenshot saved: %s", path)
         allure.attach.file(
-            str(screenshot_path),
+            str(path),
             name="screenshot",
             attachment_type=allure.attachment_type.PNG
-
         )
 
 
